@@ -1,6 +1,10 @@
 OSM admin_level 4
 
 ```sql
+SELECT tags->'ISO3166-2' 
+FROM planet_osm_polygon
+WHERE tags?'ISO3166-2' AND tags->'boundary'='administrative' AND tags->'admin_level'='4';
+----
 SELECT tags->'DANE:departamento' AS dane_state_cod,       tags->'divipola' as loc_id,
        tags->'name' AS name,                              tags->'wikidata' AS wikidata_id,
        tags->'DANE:area' as area 
