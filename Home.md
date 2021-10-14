@@ -18,6 +18,10 @@ CREATE TABLE jplanet_osm_polygon AS
 
 PS: não incluída a restrição `AND tags->'is_in:country'='Colombia'`  pois existem omissões, or exemplo Páez (Q1391859)  ficou sem.
 
+```sh
+# depois de preparada a base co_ba
+pg_dump -t jplanet_osm_polygon -t jplanet_osm_roads  postgres://postgres@localhost/ingest1 | psql postgres://postgres@localhost/co_ba
+```
 -----
 
 Lembretes
