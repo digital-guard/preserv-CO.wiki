@@ -1,11 +1,6 @@
 Foram inclusas inicalmente as tabelas  
 
 ```sql
-
- public | vw01main_jplanet_osm_roads  | view | postgres
- public | vw02count_jplanet_osm_roads | view | postgres
-
-
 CREATE VIEW vw03medellin_jplanet_osm_roads AS
  SELECT r.*
  FROM jplanet_osm_roads r 
@@ -20,6 +15,11 @@ CREATE VIEW vw04medellin_jplanet_osm_point AS
 ;
 
 ------
+
+SELECT COUNT(DISTINCT tags->>'addr:street') FROM vw04medellin_jplanet_osm_point; --   367
+-- join de buffer 10m do ponto com buffer 10m da rua de mesmo nome ... Ver se bate.
+
+
 CREATE VIEW vw01main_jplanet_osm_roads AS
  SELECT osm_id, z_order,
        tags->>'ref' AS ref, tags->>'name' AS name,
