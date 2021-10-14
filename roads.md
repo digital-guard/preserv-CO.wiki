@@ -3,6 +3,7 @@
 ## Preparo SQL
 
 ```sql
+create extension IF NOT EXISTS hstore;  -- do make osm
 create extension IF NOT EXISTS unaccent;
 
 CREATE or replace FUNCTION test_osm_to_jsonb_remove() RETURNS text[] AS $f$
