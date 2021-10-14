@@ -20,7 +20,9 @@ PS: não incluída a restrição `AND tags->'is_in:country'='Colombia'`  pois ex
 
 ```sh
 # depois de preparada a base co_ba
-pg_dump -t jplanet_osm_polygon -t jplanet_osm_roads  postgres://postgres@localhost/ingest1 | psql postgres://postgres@localhost/co_ba
+pg_dump -t jplanet_osm_polygon -t jplanet_osm_roads -t jplanet_osm_point \
+        postgres://postgres@localhost/ingest1 \
+        | psql postgres://postgres@localhost/co_ba
 ```
 -----
 
