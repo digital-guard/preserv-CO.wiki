@@ -1,13 +1,24 @@
 Foram inclusas inicalmente as tabelas  
 
 ```sql
-CREATE TABLE jplanet_osm_point AS  
-  SELECT osm_id, z_order,
-       jsonb_strip_nulls( test_osm_to_jsonb(tags), true ) as tags,
-       way
-  FROM planet_osm_point
-  WHERE tags?'addr:housenumber' AND tags?'addr:street'
-; -- 13753 rows
+
+ public | vw01main_jplanet_osm_roads  | view | postgres
+ public | vw02count_jplanet_osm_roads | view | postgres
+
+
+CREATE VIEW vw03medellin_jplanet_osm_roads AS
+ SELECT r.*
+ FROM jplanet_osm_roads r 
+   INNER JOIN (select * from jplanet_osm_polygon  where tags->>'name' = 'Medellín' LIMIT 1) m 
+    ON r.way && m.way AND  st_intersects(r.way,m.way)
+;
+CREATE VIEW vw04medellin_jplanet_osm_point AS
+ SELECT r.*
+ FROM jplanet_osm_point r
+   INNER JOIN (select * from jplanet_osm_polygon  where tags->>'name' = 'Medellín' LIMIT 1) m 
+    ON r.way && m.way AND  st_intersects(r.way,m.way)
+;
+
 ------
 CREATE VIEW vw01main_jplanet_osm_roads AS
  SELECT osm_id, z_order,
