@@ -93,7 +93,7 @@ CREATE VIEW vw02count_jplanet_osm_roads AS
 -- select * from vw02count_jplanet_osm_roads order by n desc, name; -- 2441 rows
 ```
 
-                           name                            |  n  
+name                            |  n  
 -----------------------------------------------------------|-----
 Panamericana                                              | 340
  Carrera 5                                                 | 323
