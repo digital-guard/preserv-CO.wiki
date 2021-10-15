@@ -5,30 +5,31 @@
 ```sql
 create extension IF NOT EXISTS hstore;  -- do make osm
 create extension IF NOT EXISTS unaccent;
+create schema    IF NOT EXISTS lib;  -- lib geral, que não é public mas pode fazer drop/create sem medo.
 
-CREATE or replace FUNCTION test_osm_to_jsonb_remove() RETURNS text[] AS $f$
+CREATE or replace FUNCTION lib.osm_to_jsonb_remove() RETURNS text[] AS $f$
    SELECT array['osm_uid','osm_user','osm_version','osm_changeset','osm_timestamp'];
 $f$ LANGUAGE SQL IMMUTABLE;
 
-CREATE or replace FUNCTION test_osm_to_jsonb(
+CREATE or replace FUNCTION lib.osm_to_jsonb(
   p_input text[], p_strip boolean DEFAULT false
 ) RETURNS jsonb AS $f$
   SELECT CASE WHEN p_strip THEN jsonb_strip_nulls(x,true) ELSE x END
   FROM (
-    SELECT jsonb_object($1) - test_osm_to_jsonb_remove()
+    SELECT jsonb_object($1) - lib.osm_to_jsonb_remove()
   ) t(x)
 $f$ LANGUAGE sql IMMUTABLE;
 
-CREATE or replace FUNCTION test_osm_to_jsonb(
+CREATE or replace FUNCTION lib.osm_to_jsonb(
   p_input public.hstore, p_strip boolean DEFAULT false
 ) RETURNS jsonb AS $f$
   SELECT CASE WHEN p_strip THEN jsonb_strip_nulls(x,true) ELSE x END
   FROM (
-    SELECT hstore_to_jsonb_loose($1) - test_osm_to_jsonb_remove()
+    SELECT hstore_to_jsonb_loose($1) - lib.osm_to_jsonb_remove()
   ) t(x)
 $f$ LANGUAGE sql IMMUTABLE;
 
-CREATE or replace FUNCTION test_name2lex_pre(
+CREATE or replace FUNCTION lib.name2lex_pre(
   p_name       text                  -- 1
   ,p_normalize boolean DEFAULT true  -- 2
   ,p_cut       boolean DEFAULT true  -- 3
@@ -43,7 +44,7 @@ CREATE or replace FUNCTION test_name2lex_pre(
 $f$ LANGUAGE SQL IMMUTABLE;
 
 
-CREATE or replace FUNCTION test_name2lex(
+CREATE or replace FUNCTION lib.name2lex(
   p_name       text                  -- 1
   ,p_normalize boolean DEFAULT true  -- 2
   ,p_cut       boolean DEFAULT true  -- 3
@@ -51,7 +52,7 @@ CREATE or replace FUNCTION test_name2lex(
 ) RETURNS text AS $f$
   SELECT trim(replace(
     regexp_replace(
-      test_name2lex_pre($1,$2,$3,$4),
+      lib.name2lex_pre($1,$2,$3,$4),
       E' d[aeo] | d[oa]s | com | para |^d[aeo] | / .+| [aeo]s | [aeo] |\-d\'| d\'|[\-\' ]',
       '.',
       'g'
@@ -62,16 +63,16 @@ CREATE or replace FUNCTION test_name2lex(
 $f$ LANGUAGE SQL IMMUTABLE;
 
 
-CREATE or replace FUNCTION test_rota_tags2lexname(p_tags jsonb) RETURNS text AS $f$
+CREATE or replace FUNCTION lib.rota_tags2lexname(p_tags jsonb) RETURNS text AS $f$
   SELECT x FROM (
-    SELECT test_name2lex(coalesce(p_tags->>'official_name',p_tags->>'name'),true,true,true)
+    SELECT lib.name2lex(coalesce(p_tags->>'official_name',p_tags->>'name'),true,true,true)
   ) t(x) WHERE substring(x,1,7) IN ('rodovia','estrada')
 $f$ LANGUAGE SQL IMMUTABLE;
 
 -------
 CREATE TABLE jplanet_osm_roads AS  
   SELECT osm_id, z_order,
-       jsonb_strip_nulls( test_osm_to_jsonb(tags), true ) as tags,
+       jsonb_strip_nulls( lib.osm_to_jsonb(tags), true ) as tags,
        way
   FROM planet_osm_roads;  -- 60246 rows, 1 minute.
   
