@@ -1,3 +1,4 @@
+##OSM
 Foram inclusas inicalmente as tabelas  
 
 ```sql
@@ -15,7 +16,6 @@ CREATE VIEW vw04medellin_jplanet_osm_point AS
 ;
 
 ------
-
 SELECT COUNT(DISTINCT tags->>'addr:street') FROM vw04medellin_jplanet_osm_point; --   367
 -- join de buffer 10m do ponto com buffer 10m da rua de mesmo nome ... Ver se bate.
 
@@ -34,3 +34,14 @@ CREATE VIEW vw02count_jplanet_osm_roads AS
  GROUP BY 1
  ORDER BY 1
 ;
+```
+
+## geoaddress de pk002
+Na base `ingest1` foi gerado o layer geoaddress  com file_id=19 foi preparado como tabela (poderia exportar direto a view?) e exportado por pg_dump
+```sh
+postgres://postgres@localhost/ingest1 -c \
+   "create table teste_pts_medellin AS select * FROM ingest.feature_asis WHERE file_id=19"
+pg_dump -t teste_pts_medellin postgres://postgres@localhost/ingest1 \
+   | psql postgres://postgres@localhost/co_ba
+```
+
