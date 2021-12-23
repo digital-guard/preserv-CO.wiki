@@ -2,9 +2,11 @@ Ver [OSM/Colombia Guide for mapping#Addresses](https://wiki.openstreetmap.org/wi
 
 **Volumetria**:
 ```
-SELECT city, street_name>'' as has_street, housenumber>'' as has_num, COUNT(*) n FROM vw_lixo_peter GROUP BY 1,2,3 ORDER BY 1,2,3;
+SELECT city, street_name>'' as has_street, housenumber>'' as has_num, COUNT(*) n
+FROM vw_lixo_peter GROUP BY 1,2,3 ORDER BY 1,2,3;
+
    city   | has_street | has_num |    n    
-----------+------------+---------+---------
+ ---------+------------+---------+---------
  bogota   | t          | t       | 1718442
  medellin | t          | t       |  478098
 ```
