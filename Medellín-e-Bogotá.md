@@ -87,6 +87,13 @@ select syntaxtype, count(*) n from vw3numsyntax_lixo_peter group by 1 order by 2
  d          |    60
  LL         |    46
  ...        |   ...
+
+select housenumber from vw_lixo_peter where housenumber ~ '^[a-z]' LIMIT 3;  -- 69 rows
+ housenumber 
+-------------
+ null
+ null
+ null
 ```
 
 ----
