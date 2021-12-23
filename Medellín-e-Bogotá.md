@@ -8,7 +8,7 @@ SELECT city, street_name>'' as has_street, housenumber>'' as has_num, COUNT(*) n
  bogota   | t          | t       | 1718442
  medellin | t          | t       |  478098
 ```
-Abaixo em *syntaxtype* temos `L`=letra e `D`=dígito. Na verdade "um ou mais" dígitos e "um ou mais" letras, com sequência  interrompida por espaço ou outra pontuação.
+Abaixo em *syntaxtype* temos `L`=letra e `d`=dígito. Na verdade "um ou mais" dígitos e "um ou mais" letras, com sequência  interrompida por espaço ou outra pontuação.
 
 <!-- Como o símbolo "#" foi removido de *address* na `vw_lixo_peter` (ver SQL no final desta página), o símbolo `#` nas análises de perfil a seguir não tem nada haver  (!) com o separador de nome de via da sintaxe de endereço colombiana. Nas  análises de perfil o símbolo `#` é indicador de um ou mais dígitos e `L` uma ou mais letras, interrompidos por espaço ou outra pontuação. PS: pode-se trocar `#` por `D` para indicar dígito com mais clareza. -->
  
