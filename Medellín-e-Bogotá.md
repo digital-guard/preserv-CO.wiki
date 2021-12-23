@@ -1,4 +1,6 @@
-Ver [OSM/Colombia Guide for mapping#Addresses](https://wiki.openstreetmap.org/wiki/Colombia/Guide_for_mapping#Addresses) para nomenclatura e detalhes. A seguir nomes de coluna convencionados pelos modelos de dados AddressForAll.
+Ver [OSM/Colombia Guide for mapping#Addresses](https://wiki.openstreetmap.org/wiki/Colombia/Guide_for_mapping#Addresses) para nomenclatura e detalhes. Na [issue 41](https://github.com/digital-guard/preserv/issues/41) estamos fixando método de controle.
+
+A seguir os nomes de coluna *street_name* e *housenumber* são os convencionados pelo modelo de dados AddressForAll.
 
 **Volumetria**:
 ```
