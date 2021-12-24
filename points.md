@@ -42,3 +42,10 @@ from hcode_distribution_reduce_recursive_raw(geocode_distribution_generate('jpla
  d4    |      10 |        10 |      1 | 
  d6    |     350 |       350 |      1 | 
 
+-----
+
+## Endereços rurais
+
+Exemplo: em https://github.com/digital-guard/preservCutGeo-CO2021/tree/main/data/_pk004/geoaddress
+
+ver https://github.com/digital-guard/preserv-CO/blob/main/docs/es/guia.md
