@@ -1,5 +1,22 @@
 Dados trazidos de https://geoportal.dane.gov.co/servicios/descarga-y-metadatos/datos-geoestadisticos/?cod=101
 
+```sql
+CREATE TABLE mmdm12345_split1 AS
+  select  direccion_normalizada, regexp_split_to_array(direccion_normalizada, ' ') as w
+   from  mmdm12345;
+
+select sum(n) as n_tot FROM (
+  select w[1] w1, w[2] w2, count(*) n from mmdm12345_split1 group by w[1], w[2] having COUNT(*)>1 ORDER BY 3 DESC, w[1], w[2]
+) t; -- 22468733 = 98.5%
+ 
+ 
+select sum(n) as n_tot FROM (
+  select w[1] w1, w[2] w2, count(*) n from mmdm12345_split1 group by w[1], w[2] having COUNT(*)>2 ORDER BY 3 DESC, w[1], w[2]
+) t; -- 22355995 = 98.0%
+```
+
+-----
+
 RASCUNHO 
 
 Como identificar via_name e house_number em direccion_normalizada?
