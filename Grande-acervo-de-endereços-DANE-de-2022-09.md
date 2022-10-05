@@ -67,10 +67,12 @@ CREATE TABLE mmdm12345_uniq_name AS
 CREATE TABLE mmdm12345_uniq_name AS
   select geohash9,dpto_mpio, 
   CASE 
-     WHEN w[2] ~ '^[0-9]' THEN w[1] || ' '|| w[2] 
+     WHEN w[2] ~ '^[0-9]' AND w[3] ~ '^[A-Z]$' THEN concat(w[1],' ',w[2],' ',w[3]) -- ex. KR 1 N 
+     WHEN w[2] ~ '^[0-9]' THEN w[1] ||' '|| w[2]
      ELSE regexp_replace(address,'[0-9].+$','')
   END AS via_name,
   CASE 
+     WHEN w[2] ~ '^[0-9]' AND w[3] ~ '^[A-Z]$' THEN  array_to_string(w[4:],' ') 
      WHEN w[2] ~ '^[0-9]' THEN array_to_string(w[3:],' ')
      ELSE regexp_replace(address,'^[^0-9]+','')
   END as house_number
