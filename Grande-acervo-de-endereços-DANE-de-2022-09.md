@@ -472,7 +472,7 @@ _Tabela_ criada para avaliar a forma de obter `via_name` e `house_number` a part
 ```sql
 -- DROP TABLE endereco_com_via_num;
 CREATE TABLE endereco_com_via_num AS
-SELECT file_id, file_id, properties->>'address',
+SELECT file_id, feature_id, properties->>'address',
 
 CASE
 
