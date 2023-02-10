@@ -456,10 +456,8 @@ complemento=ET 2 2 BQ 26 AP 102
 
 ## Obter via_name e house_number
 
-Dados foram ingestados na base `ingest99` conforme https://github.com/digital-guard/preserv-CO/tree/main/data/_pk0006.02.
+Dados foram ingestados na base `ingest99` conforme https://github.com/digital-guard/preserv-CO/tree/main/data/_pk0006.02:
 
-
-Total ingestado:
 
 ```sql
 ingest99=# SELECT count(file_id) FROM ingest.feature_asis;
@@ -469,62 +467,70 @@ ingest99=# SELECT count(file_id) FROM ingest.feature_asis;
 (1 row)
 ```
 
-_View_ criada para avaliar a forma de obter `via_name` e `house_number` a partir do atributo `properties->>'address'`:
+_Tabela_ criada para avaliar a forma de obter `via_name` e `house_number` a partir do atributo `properties->>'address'`:
 
 ```sql
-CREATE or replace VIEW endereco_com_via_num AS
-SELECT properties->>'address',
+CREATE TABLE endereco_com_via_num AS
+SELECT file_id, file_id, properties->>'address',
 
 CASE
+
 WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$')
     -- exemplo: CL 16A 36 88 LC 36 MZ 1D
-THEN w[1] || ' ' || w[2] || ' ' || w[3]
+THEN w[1] || ' ' || w[2]
 
 WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$'  and w[6] ~ '^[0-9]+[A-Z]*$')
     -- exemplo: CL 15 N 15 N  18 LC 19 MZ 5
-THEN w[1] || ' ' || w[2] || ' ' || w[3] || ' ' || w[4] || ' ' || w[5]
+THEN w[1] || ' ' || w[2] || ' ' || w[3]
 
 WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$'  and w[6] ~ '^ *$'            and w[7] ~ '^[0-9]+[A-Z]*$')
     -- exemplo: CL 58 N 5B N  75 BQ 7 AP 303
-THEN w[1] || ' ' || w[2] || ' ' || w[3] || ' ' || w[4] || ' ' || w[5]
+THEN w[1] || ' ' || w[2] || ' ' || w[3]
 
-WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$')
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^[A-Z]*[0-9]+[A-Z]*$')
     -- exemplo: KR 1 N 17 92
 THEN w[1] || ' ' || w[2] || ' ' || w[3]
 
 WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^([A-Z])|(BIS)$'       and w[5] ~ '^[0-9]+[A-Z]*$')
     -- exemplo: CL 22A 36 S 18 ET 2 2 BQ 26 AP 102
-THEN w[1] || ' ' || w[2] || ' ' || w[3] || ' ' || w[4]
+THEN w[1] || ' ' || w[2]
 
 WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]$'               and w[5] ~ '^BIS$'           and w[6] ~ '^[0-9]+[A-Z]*$')
-    -- exemplo: CL 58 N 5B N  75 BQ 7 AP 303
-THEN w[1] || ' ' || w[2] || ' ' || w[3] || ' ' || w[4] || ' ' || w[5]
+    -- exemplo: CL 42D 17 E BIS 46 LC 14 MZ 9
+THEN w[1] || ' ' || w[2]
+
+ELSE NULL
+
 END AS via_name,
 
 CASE
+
 WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$')
     -- exemplo: CL 16A 36 88 LC 36 MZ 1D
-THEN w[4]
+THEN w[3] || ' ' || w[4]
 
 WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$'  and w[6] ~ '^[0-9]+[A-Z]*$')
     -- exemplo: CL 15 N 15 N  18 LC 19 MZ 5
-THEN w[6]
+THEN w[4] || ' ' || w[5] || ' ' || w[6]
 
 WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$'  and w[6] ~ '^ *$'            and w[7] ~ '^[0-9]+[A-Z]*$')
-    -- exemplo: CL 15 N 15 N  18 LC 19 MZ 5
-THEN w[7]
+    -- exemplo: CL 58 N 5B N  75 BQ 7 AP 303
+THEN w[4] || ' ' || w[5] || ' ' || w[7]
 
-WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$')
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^[A-Z]*[0-9]+[A-Z]*$')
     -- exemplo: KR 1 N 17 92
-THEN w[4]
+THEN w[4] || ' ' || w[5]
 
 WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^([A-Z])|(BIS)$'       and w[5] ~ '^[0-9]+[A-Z]*$')
     -- exemplo: CL 22A 36 S 18 ET 2 2 BQ 26 AP 102
-THEN w[5]
+THEN w[3] || ' ' || w[4] || ' ' || w[5]
 
 WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]$'              and w[5] ~ '^BIS$'            and w[6] ~ '^[0-9]+[A-Z]*$')
     -- exemplo: CL 42D 17 E BIS 46 LC 14 MZ 9
-THEN w[6]
+THEN w[3] || ' ' || w[4] || ' ' || w[5] || ' ' || w[6]
+
+ELSE NULL
+
 END AS house_number
 
 -- SELECT properties->>'address'
@@ -540,8 +546,8 @@ WHERE
 (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$') OR                                                          -- exemplo: CL 16A 36 88 LC 36 MZ 1D
 (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$' and w[6] ~ '^[0-9]+[A-Z]*$') OR -- exemplo: CL 15 N 15 N  18 LC 19 MZ 5
 (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$' and w[6] ~ '^ *$' and w[7] ~ '^[0-9]+[A-Z]*$') OR -- exemplo: CL 58 N 5B N  75 BQ 7 AP 303
-(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$') OR                                                          -- exemplo: KR 1 N 17 92
-(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^([A-Z])|(BIS)$'       and w[5] ~ '^[0-9]+[A-Z]*$') OR                        -- exemplo: CL 22A 36 S 18 ET 2 2 BQ 26 AP 102
+(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^[A-Z]*[0-9]+[A-Z]*$') OR                        -- exemplo: KR 1 N 17 92
+(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^([A-Z])|(BIS)$'      and w[5] ~ '^[0-9]+[A-Z]*$') OR                              -- exemplo: CL 22A 36 S 18 ET 2 2 BQ 26 AP 102
 (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]$'              and w[5] ~ '^BIS$'           and w[6] ~ '^[0-9]+[A-Z]*$')    -- exemplo: CL 42D 17 E BIS 46 LC 14 MZ 9
 )
 ;
@@ -552,6 +558,7 @@ Contagem de dados que **satisfazem** as _regex_ utilizadas acima:
 ```sql
 ingest99=# SELECT count(*)
 FROM endereco_com_via_num
+WHERE
 ;
   count
 ----------
@@ -559,7 +566,7 @@ FROM endereco_com_via_num
 (1 row)
 ```
 
-Isso significa que **76,8%** dos dados ingestados satisfazem as _regex_.
+Isso significa que **%** dos dados ingestados satisfazem as _regex_.
 
 Exemplos de dados que satisfazem:
 ```sql
@@ -567,94 +574,20 @@ ingest99=# SELECT *
 FROM endereco_com_via_num
 LIMIT 20  
 ;
-             ?column?              |   via_name    | house_number 
------------------------------------+---------------+--------------
- CL 008 059 CA 003A                | CL 008 059 CA | 003A
- KR 33 119 31 AP 202               | KR 33 119     | 31
- KR 56 140 CA 10 MZ H              | KR 56 140 CA  | 10
- CL 148A 38 04 PI 2                | CL 148A 38    | 04
- DG 36 34 156 TO 2 AP 1102         | DG 36 34      | 156
- CL 19 11 134                      | CL 19 11      | 134
- KR 41A 148A 10 PI 2               | KR 41A 148A   | 10
- KR 9 E 28 32 PI 1                 | KR 9 E        | 28
- KR 6 42 19 LC 1                   | KR 6 42       | 19
- KR 52 102B 10                     | KR 52 102B    | 10
- KR 12 200 105 T2 02 FIRENZE AP 15 | KR 12 200     | 105
- CL 198 33 136                     | CL 198 33     | 136
- KR 43 105A 32                     | KR 43 105A    | 32
- CL 147 58A 66 M11 C2              | CL 147 58A    | 66
- AV 60 140 19 LC                   | AV 60 140     | 19
- CL 22 12 43 AP 1                  | CL 22 12      | 43
- CA 18B MZ 7                       | CA 18B MZ     | 7
- KR 51 124 67                      | KR 51 124     | 67
- KR 21 35 264 CA 50                | KR 21 35      | 264
- CL 147 25 30 T3 AP 101            | CL 147 25     | 30
-(20 rows)
+
 
 
 ```
 
 
-_View_ criada para avaliar `properties->>'address'` de dados que **não satisfazem** as _regex_ utilizadas na _view_ `endereco_com_via_num`:
-
-```sql
-CREATE or replace VIEW endereco_sem_via_num AS
-SELECT properties->>'address'
-FROM
-(
-    SELECT *, regexp_split_to_array(properties->>'address', ' ') as w
-    FROM ingest.feature_asis
-) t
-
-WHERE
-NOT(
-(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$') OR                                                          -- exemplo: CL 16A 36 88 LC 36 MZ 1D
-(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$' and w[6] ~ '^[0-9]+[A-Z]*$') OR -- exemplo: CL 15 N 15 N  18 LC 19 MZ 5
-(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$' and w[6] ~ '^ *$' and w[7] ~ '^[0-9]+[A-Z]*$') OR -- exemplo: CL 58 N 5B N  75 BQ 7 AP 303
-(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$') OR                                                          -- exemplo: KR 1 N 17 92
-(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^([A-Z])|(BIS)$'      and w[5] ~ '^[A-Z]*[0-9]+[A-Z]*$') OR                        -- exemplo: CL 22A 36 S 18 ET 2 2 BQ 26 AP 102
-(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]$'              and w[5] ~ '^BIS$'           and w[6] ~ '^[0-9]+[A-Z]*$')    -- exemplo: CL 42D 17 E BIS 46 LC 14 MZ 9
-)
-;
-```
-
-Para procurar padrões usar a consulta a _view_:
-
-```sql
-SELECT *
-FROM endereco_sem_via_num
-LIMIT 10000
-;
 ```
 
 Exemplos de dados que **não** satisfazem:
 ```sql
 ingest99=# SELECT *
-FROM endereco_sem_via_num
+FROM endereco_com_via_num
 LIMIT 20
 ;
-        ?column?        
-------------------------
- PARAMO ALTO LC 2
- LA FLORINDA
- RODAMONTE
- OJO DE AGUA
- FATIMA
- CAPRICORNIO
- VENTICAS
- LOS CATATUMBOS
- LA LOMITA
- EL EUCALIPTUS
- LA MESA
- EL PROGRESO EL CASCAL
- MONTE ALEGRE
- LA PENITA
- LAS MESTIZAS 1
- EL PALOMAR DEL REFUGIO
- EL RANCHO
- LC VENTICAS
- SAN ROQUE
- EL ARROYO
-(20 rows)
+
 
 ```
