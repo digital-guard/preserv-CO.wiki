@@ -470,6 +470,7 @@ ingest99=# SELECT count(file_id) FROM ingest.feature_asis;
 _Tabela_ criada para avaliar a forma de obter `via_name` e `house_number` a partir do atributo `properties->>'address'`:
 
 ```sql
+-- DROP TABLE endereco_com_via_num;
 CREATE TABLE endereco_com_via_num AS
 SELECT file_id, file_id, properties->>'address',
 
@@ -569,25 +570,21 @@ WHERE
 Isso significa que **%** dos dados ingestados satisfazem as _regex_.
 
 Exemplos de dados que satisfazem:
+
 ```sql
 ingest99=# SELECT *       
 FROM endereco_com_via_num
+WHERE
 LIMIT 20  
 ;
-
-
-
-```
-
-
 ```
 
 Exemplos de dados que **não** satisfazem:
+
 ```sql
 ingest99=# SELECT *
 FROM endereco_com_via_num
+WHERE
 LIMIT 20
 ;
-
-
 ```
