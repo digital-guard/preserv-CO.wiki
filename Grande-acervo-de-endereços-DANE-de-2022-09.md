@@ -472,7 +472,7 @@ _Tabela_ criada para avaliar a forma de obter `via_name` e `house_number` a part
 ```sql
 -- DROP TABLE endereco_com_via_num;
 CREATE TABLE endereco_com_via_num AS
-SELECT file_id, feature_id, properties->>'address',
+SELECT file_id, feature_id, properties->>'address' AS address,
 
 CASE
 
@@ -576,7 +576,7 @@ ingest99=# SELECT *
 FROM endereco_com_via_num
 LIMIT 20  
 ;
- file_id | feature_id |      ?column?       | via_name | house_number 
+ file_id | feature_id |      address        | via_name | house_number 
 ---------+------------+---------------------+----------+--------------
        1 |    9008699 | CL 8 4 13           | CL 8     | 4 13
        1 |    9009933 | CL 5 5 08           | CL 5     | 5 08
