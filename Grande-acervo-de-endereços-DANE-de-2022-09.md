@@ -629,7 +629,9 @@ file_basename='dane_without_via_name_housenumber'
 pgsql2shp -k -f ${file_basename}.shp -h localhost -u postgres -P postgres ingest99 "\
 SELECT a.* \
 FROM ingest.feature_asis a \
-WHERE a.feature_id NOT IN (SELECT feature_id FROM endereco_com_via_num);"
+LEFT JOIN endereco_com_via_num b \
+ON a.file_id = b.file_id  AND a.feature_id = b.feature_id \
+WHERE (via_name IS NULL) AND (house_number IS NULL);"
 
 mkdir ${file_basename}
 mv ${file_basename}.{shp,cpg,dbf,prj,shx} ${file_basename}
