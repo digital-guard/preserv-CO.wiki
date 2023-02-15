@@ -601,4 +601,39 @@ LIMIT 20
 (20 rows)
 ```
 
+Para gerar shapefile com 11168998 de dados **com** `via_name` e `housenumber`:
 
+```sh
+file_basename='dane_with_via_name_housenumber'
+
+pgsql2shp -k -f ${file_basename}.shp -h localhost -u postgres -P postgres ingest99 "\
+SELECT a.*, b.via_name, b.house_number \
+FROM ingest.feature_asis a \
+LEFT JOIN endereco_com_via_num b \
+ON a.file_id = b.file_id  AND a.feature_id = b.feature_id \
+WHERE (via_name IS NOT NULL) AND (house_number IS NOT NULL);"
+
+mkdir ${file_basename}
+mv ${file_basename}.{shp,cpg,dbf,prj,shx} ${file_basename}
+zip -r ${file_basename}.zip ${file_basename}
+rm -rf ${file_basename}
+mv ${file_basename}.zip /var/www/osm.codes/_private
+```
+
+
+Para gerar shapefile com 3742518 de dados **sem** `via_name` e `housenumber`:
+
+```sh
+file_basename='dane_without_via_name_housenumber'
+
+pgsql2shp -k -f ${file_basename}.shp -h localhost -u postgres -P postgres ingest99 "\
+SELECT a.* \
+FROM ingest.feature_asis a \
+WHERE a.feature_id NOT IN (SELECT feature_id FROM endereco_com_via_num);"
+
+mkdir ${file_basename}
+mv ${file_basename}.{shp,cpg,dbf,prj,shx} ${file_basename}
+zip -r ${file_basename}.zip ${file_basename}
+rm -rf ${file_basename}
+mv ${file_basename}.zip /var/www/osm.codes/_private
+```
