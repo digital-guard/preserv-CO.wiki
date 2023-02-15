@@ -559,32 +559,46 @@ Contagem de dados que **satisfazem** as _regex_ utilizadas acima:
 ```sql
 ingest99=# SELECT count(*)
 FROM endereco_com_via_num
-WHERE
 ;
-  count
+  count   
 ----------
- 11454652
+ 11168998
 (1 row)
-```
 
-Isso significa que **%** dos dados ingestados satisfazem as _regex_.
+```11168998/14911516
+
+Isso significa que **74,9%** dos dados ingestados satisfazem as _regex_.
 
 Exemplos de dados que satisfazem:
 
 ```sql
 ingest99=# SELECT *       
 FROM endereco_com_via_num
-WHERE
 LIMIT 20  
 ;
+ file_id | feature_id |      ?column?       | via_name | house_number 
+---------+------------+---------------------+----------+--------------
+       1 |    9008699 | CL 8 4 13           | CL 8     | 4 13
+       1 |    9009933 | CL 5 5 08           | CL 5     | 5 08
+       1 |    9010290 | CL 6 2 40           | CL 6     | 2 40
+       1 |    9013581 | KR 3 7 26           | KR 3     | 7 26
+       1 |   12596491 | KR 7 2 10 CARRERA   | KR 7     | 2 10
+       1 |   12664465 | CL 3 4 26 CL        | CL 3     | 4 26
+       1 |   12880277 | KR 5 5 5 KR         | KR 5     | 5 5
+       1 |   12882921 | KR 1 4 21 EL VERGEL | KR 1     | 4 21
+       1 |   12883432 | KR 5C 5 3 CARRERA   | KR 5C    | 5 3
+       1 |   12888871 | CL 9 9 8 CL         | CL 9     | 9 8
+       1 |   12888911 | CL 7 6 32 CALLE     | CL 7     | 6 32
+       1 |   12891250 | KR 4 8 37 CARRERA   | KR 4     | 8 37
+       1 |   12893961 | CL 9 9 7            | CL 9     | 9 7
+       1 |   12899507 | KR 9 7 8            | KR 9     | 7 8
+       1 |   12904810 | KR 2 1 16           | KR 2     | 1 16
+       1 |    1181582 | KR 67 27 80         | KR 67    | 27 80
+       1 |   12904830 | KR 1 1 2 EL VERGEL  | KR 1     | 1 2
+       1 |   12906943 | DG 3 0 0 EL VERGEL  | DG 3     | 0 0
+       1 |   12912100 | CL 9 9 129 CL       | CL 9     | 9 129
+       1 |   12912372 | KR 2 8 113 CL       | KR 2     | 8 113
+(20 rows)
 ```
 
-Exemplos de dados que **não** satisfazem:
 
-```sql
-ingest99=# SELECT *
-FROM endereco_com_via_num
-WHERE
-LIMIT 20
-;
-```
