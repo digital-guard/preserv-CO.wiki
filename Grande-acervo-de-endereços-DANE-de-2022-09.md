@@ -565,7 +565,7 @@ FROM endereco_com_via_num
  11168998
 (1 row)
 
-```11168998/14911516
+```
 
 Isso significa que **74,9%** dos dados ingestados satisfazem as _regex_.
 
