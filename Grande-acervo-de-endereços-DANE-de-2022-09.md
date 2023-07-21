@@ -639,3 +639,35 @@ zip -r ${file_basename}.zip ${file_basename}
 rm -rf ${file_basename}
 mv ${file_basename}.zip /var/www/osm.codes/_private
 ```
+
+### Sample
+
+
+
+
+```sql
+DROP TABLE address_no_regex;
+CREATE TABLE address_no_regex AS
+SELECT DISTINCT address
+FROM
+(
+    SELECT a.properties->>'address' AS address
+    FROM ingest.feature_asis a
+    LEFT JOIN endereco_com_via_num b
+    ON a.file_id = b.file_id  AND a.feature_id = b.feature_id
+    WHERE (via_name IS NULL) AND (house_number IS NULL)
+    ORDER BY 1
+) g
+;
+
+SELECT count(*)
+FROM address_no_regex
+;
+  count  
+---------
+ 2588114
+(1 row)
+
+
+\COPY ( SELECT * FROM address_no_regex TABLESAMPLE BERNOULLI (1) ) to '/tmp/sample_noregex.csv' DELIMITER ',' CSV HEADER;
+```
