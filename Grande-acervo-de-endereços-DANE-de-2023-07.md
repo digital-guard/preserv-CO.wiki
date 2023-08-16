@@ -56,7 +56,11 @@ CREATE TABLE mmdm12345_uniq AS
 ```
 ## Snap to grid
 
-![image](https://github.com/digital-guard/preserv-CO/assets/1651447/2e842906-6fa1-4dce-87aa-ec639ad99fd8)
+La siguiente ilustración muestra el concepto de incertidumbre estandarizado por Geo URI, y cómo este concepto surge de la transformación "snap to grid" (ajustar a la grilla), cuando imponemos una grilla discreta en los puntos originales.
+
+![image](https://github.com/digital-guard/preserv-CO/assets/1651447/8a33a53b-6bb5-44df-9860-7f2440823530)
+
+Debido a que es fácil de implementar, adoptamos la grilla Geohash. <br/>PS: porque cada punto tiene una etiqueta estandarizada (el geocódigo Geohash), simplifica los informes de puntos, que ahora tienen una representación más sucinta y legible por humanos.
 
 ## Incerteza e historgramas de localização
 ```sql
