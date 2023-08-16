@@ -1,3 +1,5 @@
+&nbsp; (ver [atualização aqui](https://github.com/digital-guard/preserv-CO/wiki/Grande-acervo-de-endere%C3%A7os-DANE-de-2023-07))
+
 Dados trazidos de https://geoportal.dane.gov.co/servicios/descarga-y-metadatos/datos-geoestadisticos/?cod=101
 
 ```sql
