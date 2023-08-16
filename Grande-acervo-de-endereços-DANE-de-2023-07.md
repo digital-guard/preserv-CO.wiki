@@ -32,7 +32,7 @@ Nuestra evaluación es que estos "puntos de hogar" se pueden reducir a 15475342 
 --------
 
 ## Metodologia e scripts
-
+Para chegamos nas conclusões do relatório 
 ## Carga e inicialização
 ```sql
 COPY co_marco202307_ok FROM 'file.csv' CSV HEADER; -- file corrected for UTF8
