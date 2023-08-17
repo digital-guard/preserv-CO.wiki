@@ -128,3 +128,111 @@ clase | n_hogar |  n_2d   | n_2d_perc
 3 |      13 |     128 | 0.0%
 3 |      14 |     162 | 0.0%
 
+## Scripts
+
+```sql
+CREATE TABLE mmdm12345_uniq_good AS
+
+SELECT geohash9, dpto_mpio, n, address,
+
+CASE
+
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$')
+    -- exemplo: CL 16A 36 88 LC 36 MZ 1D
+THEN w[1] || ' ' || w[2]
+
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$'  and w[6] ~ '^[0-9]+[A-Z]*$')
+    -- exemplo: CL 15 N 15 N  18 LC 19 MZ 5
+THEN w[1] || ' ' || w[2] || ' ' || w[3]
+
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$'  and w[6] ~ '^ *$'            and w[7] ~ '^[0-9]+[A-Z]*$')
+    -- exemplo: CL 58 N 5B N  75 BQ 7 AP 303
+THEN w[1] || ' ' || w[2] || ' ' || w[3]
+
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^[A-Z]*[0-9]+[A-Z]*$')
+    -- exemplo: KR 1 N 17 92
+THEN w[1] || ' ' || w[2] || ' ' || w[3]
+
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^([A-Z])|(BIS)$'       and w[5] ~ '^[0-9]+[A-Z]*$')
+    -- exemplo: CL 22A 36 S 18 ET 2 2 BQ 26 AP 102
+THEN w[1] || ' ' || w[2]
+
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]$'               and w[5] ~ '^BIS$'           and w[6] ~ '^[0-9]+[A-Z]*$')
+    -- exemplo: CL 42D 17 E BIS 46 LC 14 MZ 9
+THEN w[1] || ' ' || w[2]
+
+ELSE NULL
+
+END AS via_name,
+
+CASE
+
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$')
+    -- exemplo: CL 16A 36 88 LC 36 MZ 1D
+THEN w[3] || ' ' || w[4]
+
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$'  and w[6] ~ '^[0-9]+[A-Z]*$')
+    -- exemplo: CL 15 N 15 N  18 LC 19 MZ 5
+THEN w[4] || ' ' || w[5] || ' ' || w[6]
+
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$'  and w[6] ~ '^ *$'            and w[7] ~ '^[0-9]+[A-Z]*$')
+    -- exemplo: CL 58 N 5B N  75 BQ 7 AP 303
+THEN w[4] || ' ' || w[5] || ' ' || w[7]
+
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^[A-Z]*[0-9]+[A-Z]*$')
+    -- exemplo: KR 1 N 17 92
+THEN w[4] || ' ' || w[5]
+
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^([A-Z])|(BIS)$'       and w[5] ~ '^[0-9]+[A-Z]*$')
+    -- exemplo: CL 22A 36 S 18 ET 2 2 BQ 26 AP 102
+THEN w[3] || ' ' || w[4] || ' ' || w[5]
+
+WHEN (w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]$'              and w[5] ~ '^BIS$'            and w[6] ~ '^[0-9]+[A-Z]*$')
+    -- exemplo: CL 42D 17 E BIS 46 LC 14 MZ 9
+THEN w[3] || ' ' || w[4] || ' ' || w[5] || ' ' || w[6]
+
+ELSE NULL
+
+END AS house_number
+
+FROM mmdm12345_uniq
+
+WHERE clase_mn=1 AND
+(
+(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$') OR                                                          -- exemplo: CL 16A 36 88 LC 36 MZ 1D
+(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$' and w[6] ~ '^[0-9]+[A-Z]*$') OR -- exemplo: CL 15 N 15 N  18 LC 19 MZ 5
+(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^([A-Z])|(BIS)$' and w[6] ~ '^ *$' and w[7] ~ '^[0-9]+[A-Z]*$') OR -- exemplo: CL 58 N 5B N  75 BQ 7 AP 303
+(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^([A-Z])|(BIS)$'      and w[4] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[5] ~ '^[A-Z]*[0-9]+[A-Z]*$') OR                        -- exemplo: KR 1 N 17 92
+(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^([A-Z])|(BIS)$'      and w[5] ~ '^[0-9]+[A-Z]*$') OR                              -- exemplo: CL 22A 36 S 18 ET 2 2 BQ 26 AP 102
+(w[1] ~ '^[A-Z]{2}$' and w[2] ~ '^[A-Z]*[0-9]+[A-Z]*$'  and w[3] ~ '^[A-Z]*[0-9]+[A-Z]*$' and w[4] ~ '^[A-Z]$'              and w[5] ~ '^BIS$'           and w[6] ~ '^[0-9]+[A-Z]*$')    -- exemplo: CL 42D 17 E BIS 46 LC 14 MZ 9
+)
+; -- 10529309 rows
+
+-----
+DROP TABLE mmdm12345_uniq_bad1 CASCADE;
+CREATE TABLE mmdm12345_uniq_bad1 AS
+SELECT dpto_mpio, via_name, house_number, n_dup, unnest(ghs) as ghs8 
+FROM (
+ select dpto_mpio, via_name, house_number, count(*) n_dup, array_agg(distinct substring(geohash9,1,8)) as ghs
+ from mmdm12345_uniq_good
+ group by 1,2,3 having count(*)>1
+) t -- 827275 (8% de 10529309) registros representando o mesmo endereço horizontal (sem complemento).
+WHERE cardinality(ghs)>1
+ORDER BY 1,2,3, 5
+; -- 1997814 rows (pontos suficientemente distantes porém envolvidos em duplicação de endereço horizontal)
+
+CREATE VIEW mmdm12345_uniq_bad2 AS
+SELECT geohash9, dpto_mpio, via_name, house_number, complete_address, n_dup, n_originais, ST_Y(geom) as lat, ST_X(geom) as lon
+FROM (
+  SELECT g.geohash9, g.dpto_mpio, g.via_name, g.house_number, g.complete_address, b.n_dup,
+       g.n as n_originais, ST_PointFromGeoHash(g.geohash9) as geom                                                    
+  FROM mmdm12345_uniq_good g INNER JOIN mmdm12345_uniq_bad1 b
+  ON g.dpto_mpio=b.dpto_mpio AND g.via_name=b.via_name
+     AND g.house_number=b.house_number
+     AND substring(g.geohash9,1,8)=b.ghs8
+) t
+ORDER BY 2,3,4
+; -- 2736565 rows (maior que 1997814 pois explode ghs8)
+  -- = 26% de 10529309. Restam 10529309-2736565 = 7792744 goods. 
+```
+
